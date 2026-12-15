@@ -117,4 +117,4 @@ Not included in this version: stock counts, payment processing, WhatsApp or Inst
 
 **Sagar Chaurasia**, Full-Stack (MERN) Developer
 
-[Portfolio](https://sagar-sde.dev-saga.in/) · [GitHub](https://github.com/sagarchaurasia176)
+[Portfolio](https://sagar.dev-saga.in/) · [GitHub](https://github.com/sagarchaurasia176)
