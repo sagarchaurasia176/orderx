@@ -1,9 +1,10 @@
 import {
-  ArrowDown, ClipboardCheck, ClipboardPaste, History, IndianRupee,
+  CirclePlay, ClipboardCheck, ClipboardPaste, History, IndianRupee,
   ListChecks, Store, Tags,
 } from "lucide-react";
 import { DemoProvider, OrderDemo, TrySample } from "./demo/order-demo";
 
+import { Walkthrough } from "./demo/walkthrough";
 import { Suspense } from "react";
 import { Brand } from "./brand";
 import { OwnerLink } from "./owner-link";
@@ -46,11 +47,12 @@ export default function Home() {
             <p className="description">Paste a WhatsApp or Instagram message, review the items and prices, and confirm the order in one place.</p>
             <div className="actions flex items-center">
               <TrySample/>
-              <a className="inline-flex items-center gap-2" href="#how">How it works <ArrowDown size={17}/></a>
+              <a className="inline-flex items-center gap-2" href="#walkthrough"><CirclePlay size={19}/> Watch video</a>
             </div>
           </div>
           <OrderDemo/>
         </div>
+        <Walkthrough/>
         <section id="how" className="how">
           <div className="wrap text-center">
             <h2>How it works</h2>
