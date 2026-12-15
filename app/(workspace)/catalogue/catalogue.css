@@ -1,0 +1,113 @@
+.overview.catalogue { padding-top: 44px; }
+.catalogue-heading, .catalogue-tools, .item-summary, .item-actions, .variant-foot, .editor-top,
+.price-heading, .editor-actions, .filters, .catalogue-search, .item-actions button,
+.variant-list button, .variant-foot .check, .remove {
+  display: flex; align-items: center; gap: 10px;
+}
+.catalogue-heading, .catalogue-tools, .editor-top, .price-heading, .variant-foot { justify-content: space-between; }
+.catalogue-heading { margin-bottom: 30px; flex-wrap: wrap; gap: 20px; }
+.catalogue .cta { min-height: 48px; font-size: 15px; padding: 10px 19px; gap: 9px; }
+.catalogue-tools { border-bottom: 1px solid var(--line); padding: 20px 26px; flex-wrap: wrap; }
+.filters { gap: 5px; }
+.filters button {
+  display: inline-flex; align-items: center; gap: 9px; font-size: 14px;
+  font-weight: 750; border-radius: 10px; padding: 10px 14px; color: var(--muted);
+}
+.filters button:hover, .item-actions button:hover { background: #f0f7f2; }
+.filters button[aria-pressed=true] { background: #e1f5e9; color: #006246; }
+.filters span { border-radius: 6px; padding: 1px 6px; font-size: 12px; background: #103f2910; }
+.catalogue-search {
+  min-width: 0; width: 310px; padding: 10px 14px; color: var(--muted); font-size: 14px;
+  border: 1px solid #cad8d0; border-radius: 11px;
+}
+.catalogue-search input { width: 100%; outline: none; min-width: 0; }
+.catalogue-search input::placeholder { color: #607069; }
+.catalogue-search:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px #dcf7ea; }
+.product-list .feedback { color: #016547; padding: 11px 26px; font-size: 14px; background: #effaf2; }
+.product-list .empty-orders { padding-block: 70px; }
+.catalogue-item { padding: 24px 30px; }
+.catalogue-item + .catalogue-item { border-top: 1px solid var(--line); }
+.item-summary { gap: 14px; }
+.product-symbol {
+  width: 48px; height: 48px; display: grid; place-items: center;
+  color: #835411; background: #fff1d7; border-radius: 15px; flex: none;
+}
+.catalogue-item:nth-child(3n+2) .product-symbol { color: #68569c; background: #f0eaff; }
+.catalogue-item:nth-child(3n) .product-symbol { color: #10704c; background: #e1f7ec; }
+.item-title { flex: 1; min-width: 0; }
+.item-title h2 { font-size: 19px; letter-spacing: -.025em; }
+.item-title p { font-size: 14px; margin-top: 3px; }
+.item-actions { flex: none; gap: 6px; }
+.item-actions button {
+  padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; font-weight: 750; gap: 7px;
+}
+.description-text { margin: 11px 0 0 62px; font-size: 14px; white-space: pre-wrap; }
+.variant-list { margin: 14px 0 0 62px; background: #f7f9f6; border-radius: 13px; padding-inline: 16px; }
+.variant-list li {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, .55fr) 138px;
+  gap: 14px; align-items: center; min-height: 52px; font-size: 15px; font-weight: 650; padding-block: 4px;
+}
+.variant-list li + li { border-top: 1px solid var(--line); }
+.variant-list strong { font-weight: 800; }
+.variant-list button, .archived { font-size: 13px; color: var(--muted); min-height: 40px; font-weight: 700; }
+.archived { display: flex; align-items: center; }
+.variant-list i {
+  position: relative; display: inline-block; width: 34px; height: 20px;
+  border-radius: 15px; background: #74817b; flex: none;
+}
+.variant-list i::after {
+  content: ""; position: absolute; top: 3px; left: 3px; border-radius: 100%; background: white;
+  width: 14px; height: 14px; transition: transform .15s ease;
+}
+.variant-list [aria-checked=true] { color: #006347; }
+.variant-list [aria-checked=true] i { background: var(--green); }
+.variant-list [aria-checked=true] i::after { transform: translateX(14px); }
+
+.product-dialog {
+  margin: auto; padding: 26px; width: min(94%, 610px); color: var(--ink); border-radius: 22px;
+  max-height: 92dvh; overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere;
+}
+.product-dialog::backdrop { background: #092b22a6; }
+.product-dialog:has(> p) { max-width: 430px; }
+.editor-top { margin-bottom: 22px; }
+.product-dialog textarea {
+  display: block; width: 100%; resize: vertical; border-radius: 11px; padding: 10px 12px;
+  font-size: 16px; border: 1px solid #c8d6cf; margin-top: 7px; font-weight: 500;
+}
+.price-heading { margin: 23px 0 9px; flex-wrap: wrap; }
+.price-heading h3 { font-size: 17px; margin: 0; }
+.hint { font-size: 13px; }
+.product-dialog .variant-input {
+  grid-template-columns: repeat(2, minmax(0, 1fr)); background: #f3f8f4;
+  padding: 14px; border-radius: 15px; gap: 11px; margin-top: 12px;
+}
+.variant-input input { height: 44px; }
+.variant-foot .check { cursor: pointer; gap: 8px; font-size: 13px; }
+.variant-foot input[type=checkbox] { margin: 0; width: 18px; height: 18px; accent-color: var(--green); }
+.remove { gap: 5px; color: #953d2c; font-size: 13px; font-weight: 700; padding-block: 5px; }
+.editor-actions { padding-top: 19px; border-top: 1px solid var(--line); margin-top: 20px; justify-content: flex-end; }
+.editor-actions > button:first-child { padding: 10px 15px; font-size: 15px; font-weight: 700; }
+.product-dialog .warning { margin-top: 16px; }
+@media (max-width: 710px) {
+  .overview.catalogue { padding-top: 30px; width: 92%; }
+  .catalogue-heading { margin-bottom: 22px; gap: 15px; }
+  .catalogue-heading h1 { margin-top: 8px; }
+  .catalogue-tools, .catalogue-item { padding: 17px; }
+  .catalogue-search { width: 100%; font-size: 16px; }
+  .item-summary { flex-wrap: wrap; gap: 10px; }
+  .item-actions { width: 100%; }
+  .item-title h2 { font-size: 17px; }
+  .item-actions button { justify-content: center; flex: 1; }
+  .description-text, .variant-list { margin-left: 0; }
+  .variant-list { padding-inline: 12px; }
+  .variant-list li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 10px; font-size: 14px; padding: 10px 0 4px; }
+  .variant-list strong { text-align: right; }
+  .variant-list button, .archived { grid-column: 1/-1; justify-self: start; }
+  .product-dialog { padding: 18px 15px; }
+  .product-dialog .fields { gap: 12px; }
+  .product-dialog .variant-input { padding: 12px; gap: 9px; }
+  .product-dialog .variant-input label { font-size: 13px; }
+  .product-dialog .fields input { height: 44px; }
+  .price-heading .text-link { font-size: 13px; }
+  .price-heading h3 { font-size: 16px; }
+}

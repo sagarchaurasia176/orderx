@@ -1,69 +1,92 @@
-import Image from "next/image";
+import {
+  ArrowDown, ClipboardCheck, ClipboardPaste, History, IndianRupee,
+  ListChecks, Store, Tags,
+} from "lucide-react";
+import { DemoProvider, OrderDemo, TrySample } from "./demo/order-demo";
+
+import { Suspense } from "react";
+import { Brand } from "./brand";
+import { OwnerLink } from "./owner-link";
+
+const steps = [
+  { icon: ClipboardPaste, title: "Paste the message", text: "Copy a customer’s order from WhatsApp or Instagram and paste it into OrderX." },
+  { icon: ListChecks, title: "Review the details", text: "Check sizes, quantities and catalogue prices. Fix anything the customer left unclear." },
+  { icon: ClipboardCheck, title: "Confirm the order", text: "Give the draft a final check, then confirm it to keep a record of what’s due." },
+];
+
+const features = [
+  { icon: Tags, title: "Catalogue pricing", text: "Use the price you set for each size or variant, even when the message leaves it out." },
+  { icon: History, title: "Order history", text: "Find past orders by customer without scrolling back through weeks of chat." },
+  { icon: IndianRupee, title: "Unpaid balances", text: "See what’s still due after each payment you verify, even for a completed order." },
+];
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <DemoProvider>
+      <header id="top">
+        <div className="wrap flex items-center justify-between">
+          <Brand/>
+          <nav aria-label="Main" className="hidden md:flex items-center gap-10">
+            <a href="#how">How it works</a>
+            <a href="#features">Features</a>
+            <a href="#demo">Live demo</a>
+          </nav>
+          <Suspense fallback={<a className="cta" href="/signin">Sign in</a>}><OwnerLink/></Suspense>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </header>
+      <main>
+        <div className="hero wrap grid items-center">
+          <div className="intro">
+            <p className="eyebrow inline-flex items-center gap-2"><Store size={17}/> Built for small businesses</p>
+            <h1>Turn customer<br/> messages into<br/> <span>orders.
+              <svg aria-hidden="true" viewBox="0 0 245 22" fill="none" preserveAspectRatio="none">
+                <path d="M4 18C58 2 165 -1 238 13C168 7 78 7 4 20Z" fill="#34bb87" stroke="#34bb87" strokeWidth="3" strokeLinejoin="round"/>
+              </svg>
+            </span></h1>
+            <p className="description">Paste a WhatsApp or Instagram message, review the items and prices, and confirm the order in one place.</p>
+            <div className="actions flex items-center">
+              <TrySample/>
+              <a className="inline-flex items-center gap-2" href="#how">How it works <ArrowDown size={17}/></a>
+            </div>
+          </div>
+          <OrderDemo/>
         </div>
+        <section id="how" className="how">
+          <div className="wrap text-center">
+            <h2>How it works</h2>
+            <ol className="three grid md:grid-cols-3">
+              {steps.map(({icon: Icon, title, text}, i) => (
+                <li key={title}>
+                  <div className="step-icon">
+                    <Icon size={32} strokeWidth={1.8}/>
+                    <span>{i + 1}</span>
+                  </div>
+                  <h3>{title}</h3><p>{text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+        <section id="features" className="wrap features">
+          <h2>Keep track of every order</h2>
+          <ul className="three grid md:grid-cols-3">
+            {features.map(({icon: Icon, title, text}) => (
+              <li key={title}>
+                <Icon size={28} color="var(--green)"/>
+                <h3>{title}</h3><p>{text}</p>
+              </li>
+            ))}
+          </ul>
+          <div className="closing flex flex-wrap items-center justify-between gap-6">
+            <h2>See it with a sample order</h2>
+            <TrySample/>
+          </div>
+        </section>
       </main>
-    </div>
+      <footer className="wrap flex flex-wrap items-center justify-between gap-5">
+        <Brand/>
+        <a href="#demo">Back to the demo ↑</a>
+      </footer>
+    </DemoProvider>
   );
 }
