@@ -1,6 +1,7 @@
 import "server-only";
 import mongoose, { Schema, type Model } from "mongoose";
 import { connect } from "@/lib/db";
+import { storageFailure } from "@/lib/storage/diagnostics";
 import type { Owner } from "@/lib/auth";
 import { categories, currencies, type Details } from "./details";
 
@@ -28,9 +29,14 @@ function publicDetails({ name, category, phone, currency, timeZone }: Business):
 }
 
 export async function readBusiness(owner: Owner) {
-  await connect();
-  const record = await Businesses.findById(owner.id).lean();
-  return record ? publicDetails(record) : null;
+  try {
+    await connect();
+    const record = await Businesses.findById(owner.id).lean();
+    return record ? publicDetails(record) : null;
+  } catch (error) {
+    console.error("orderx-db:business-read", storageFailure(error));
+    throw error;
+  }
 }
 
 export async function writeBusiness(owner: Owner, details: Details, create: boolean) {
