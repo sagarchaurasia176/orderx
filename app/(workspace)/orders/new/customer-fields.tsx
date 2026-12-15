@@ -1,7 +1,8 @@
+import type { Suggestion } from "@/lib/ai/types";
 import { useState } from "react";
 import type { Customer } from "@/lib/orders/types";
 
-export function CustomerFields({ contacts, selected }: { contacts: Customer[]; selected: string }) {
+export function CustomerFields({ contacts, selected, initial }: { contacts: Customer[]; selected: string; initial?: Suggestion }) {
   const [id, select] = useState(selected);
   return (
     <section className="panel sales-card">
@@ -16,8 +17,8 @@ export function CustomerFields({ contacts, selected }: { contacts: Customer[]; s
           </select>
         </label>}
         {!id && <>
-          <label>Name or handle<input name="name" maxLength={100} required placeholder="e.g. Rahul or @rahul"/></label>
-          <label>Phone <span>(optional)</span><input type="tel" name="phone" maxLength={24} placeholder="+91 98765 43210"/></label>
+          <label>Name or handle<input name="name" defaultValue={initial?.name} maxLength={100} required placeholder="e.g. Rahul or @rahul"/></label>
+          <label>Phone <span>(optional)</span><input type="tel" name="phone" defaultValue={initial?.phone} maxLength={24} placeholder="+91 98765 43210"/></label>
         </>}
       </div>
     </section>

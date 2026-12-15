@@ -10,7 +10,7 @@ export default function Page({ searchParams }: PageProps<"/orders">) {
   async function Orders({ owner, business }: ScreenProps) {
     const query = await searchParams;
     const get = (key: string) => typeof query[key] === "string" ? query[key] : "";
-    const filters = { q: get("q"), status: get("status"), date: get("date"), page: get("page") };
+    const filters = { q: get("q"), status: get("status"), date: get("date"), page: get("page"), size: get("size") };
     return (
       <main className="overview sales">
         <p className="kicker">{business.name}</p>

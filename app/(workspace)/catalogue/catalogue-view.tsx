@@ -1,10 +1,10 @@
 import type { Owner } from "@/lib/auth";
 import type { Details } from "@/lib/business/details";
-import { listProducts } from "@/lib/products/store";
+import { cataloguePage } from "@/lib/products/store";
 import { Catalogue } from "./catalogue";
 
 export async function CatalogueView({ owner, business }: { owner: Owner; business: Details }) {
-  const products = await listProducts(owner).catch(() => null);
+  const products = await cataloguePage(owner).catch(() => null);
   return (
     <main className="overview catalogue">
       <p className="kicker">{business.name}</p>

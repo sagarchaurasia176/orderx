@@ -24,13 +24,13 @@ export default defineConfig({
       timeout: 60_000,
     },
     {
-      command: "npm run start -- --hostname 127.0.0.1 --port 3158",
+      command: "node --require ./tests/eden-fixture.cjs node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3158",
       url: baseURL,
       timeout: 60_000,
       env: {
         NEXTAUTH_URL: baseURL, NEXTAUTH_SECRET: key,
         AUTH_GOOGLE_ID: "test.apps.googleusercontent.com", AUTH_GOOGLE_SECRET: "fixture",
-        MONGODB_URI: mongoUri,
+        MONGODB_URI: mongoUri, EDENAI_API_KEY: "isolated-test-key", EDENAI_MODEL: "olala-v1.0-mini-7a1b",
       },
     },
   ],

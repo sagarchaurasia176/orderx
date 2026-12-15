@@ -27,6 +27,9 @@ export async function priceDraft(owner: Owner, business: Details, draft: Draft, 
     totalPaise = positive(totalPaise + linePaise, "Order total is too large.");
     return { ...line, name: product.name, variant: variant.label, unitPaise: variant.pricePaise, linePaise };
   });
+  if ((draft.verifiedAdvancePaise ?? 0) > totalPaise) {
+    throw new OrderError("The verified advance exceeds the order total. Check the payment.");
+  }
   const quote: Quote = {
     ...draft, customer: { id: customer.id, name: customer.name, phone: customer.phone },
     items, totalPaise, currency: business.currency, timeZone: business.timeZone,

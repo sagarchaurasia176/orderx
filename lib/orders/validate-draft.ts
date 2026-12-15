@@ -24,7 +24,7 @@ function customer(input: unknown): Draft["customer"] {
 }
 
 export function validateDraft(input: unknown): Draft {
-  const data = fields(input, ["customer", "items", "fulfillment", "address", "dueDate", "dueTime", "notes"]);
+  const data = fields(input, ["customer", "items", "fulfillment", "address", "dueDate", "dueTime", "notes", "messageHash", "verifiedAdvancePaise"]);
   const fulfillment = data.fulfillment;
   if (fulfillment !== "Pickup" && fulfillment !== "Delivery") throw new OrderError("Choose pickup or delivery.");
   const address = text(data.address, "delivery address", 500, fulfillment === "Delivery");
@@ -45,7 +45,13 @@ export function validateDraft(input: unknown): Draft {
     selected.add(variantId);
     return { productId, variantId, quantity: positive(line.quantity, "Use a positive whole quantity.") };
   });
+  const messageHash = text(data.messageHash, "message reference", 64);
+  if (messageHash && !/^[a-f0-9]{64}$/.test(messageHash)) throw new OrderError("Invalid message reference.");
+  const advance = data.verifiedAdvancePaise;
+  if (advance !== undefined && !messageHash) throw new OrderError("Check the message before verifying an advance.");
   return {
+    ...(messageHash && { messageHash }),
+    ...(advance !== undefined && { verifiedAdvancePaise: positive(advance, "Invalid advance.") }),
     customer: customer(data.customer), items, fulfillment, address: fulfillment === "Delivery" ? address : "",
     dueDate, dueTime, notes: text(data.notes, "notes", 1000),
   };

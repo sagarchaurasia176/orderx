@@ -48,8 +48,10 @@ export async function confirmOrder(owner: Owner, business: Details, input: unkno
   }
   const createdAt = new Date().toISOString();
   try {
+    const { verifiedAdvancePaise, ...snapshot } = latest.quote;
     const record = await Orders.create({
-      ...latest.quote, _id: id, ownerId: owner.id, requestHash,
+      ...snapshot,
+      payments: verifiedAdvancePaise ? [{ amountPaise: verifiedAdvancePaise, recordedAt: createdAt }] : [], _id: id, ownerId: owner.id, requestHash,
       reference: "OX-" + id.slice(0, 12).toUpperCase(), status: "Confirmed",
       createdAt, businessDate: localDay(createdAt, business.timeZone),
     });

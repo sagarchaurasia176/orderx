@@ -1,11 +1,21 @@
+import { readReport } from "@/lib/reports/read";
+import { Analytics } from "./analytics";
+import "./analytics.css";
+import { edenConfigured } from "@/lib/ai/eden";
 import Link from "next/link";
 import { Store, ReceiptText, Clock3, Package, Plus } from "lucide-react";
 import { listOrders } from "@/lib/orders/read";
+import { remaining, usageDay } from "@/lib/ai/usage";
+import { MessageComposer } from "./message-composer";
 import { OrderRows } from "../orders/order-rows";
 import type { ScreenProps } from "../workspace";
 
 export async function Dashboard({ owner, business }: ScreenProps) {
-  const recent = await listOrders(owner, {}, undefined, 4);
+  const { id, day } = usageDay(owner.id, business.timeZone);
+  const [recent, count, report] = await Promise.all([
+    listOrders(owner, {}, undefined, 4).catch(() => null), remaining(id).catch(() => null),
+    readReport(owner,business,day,"all",true).catch(() => null),
+  ]);
   return (
     <main className="overview">
       <p className="kicker">Dashboard</p>
@@ -17,8 +27,12 @@ export async function Dashboard({ owner, business }: ScreenProps) {
           <Link prefetch={false} href="/orders/new" className="cta"><Plus size={18}/> New order</Link>
         </div>
       </div>
+      <MessageComposer day={day} initial={count} configured={edenConfigured()}
+        currency={business.currency} timeZone={business.timeZone}/>
+      {report ? <Analytics report={report} today={day} timeZone={business.timeZone} currency={business.currency}/> :
+        <p className="warning" role="alert">Reports are unavailable. <a href="/dashboard" className="text-link">Try again</a></p>}
       <div className="overview-grid">
-        {recent.rows.length ? (
+        {!recent ? <p className="warning">Recent orders are unavailable.</p> : recent.rows.length ? (
           <section className="panel recent">
             <div className="sales-heading"><h2>Recent orders</h2><Link prefetch={false} href="/orders" className="text-link">View all →</Link></div>
             <OrderRows rows={recent.rows}/>

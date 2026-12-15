@@ -57,7 +57,7 @@ for (const width of [375, 1440]) {
     await page.goto("/onboarding");
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByText("Sunday Bakes")).toBeVisible();
-    await expect(page.getByText("Europe/London")).toBeVisible();
+    await expect(page.getByText("Europe/London", { exact: true })).toBeVisible();
   });
 }
 

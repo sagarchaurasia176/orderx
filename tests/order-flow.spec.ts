@@ -56,7 +56,8 @@ for (const width of [375, 1440]) {
     await expect(page.getByText("₹1,500", { exact: true })).toBeVisible();
     await checkLayout(page, "order-" + width);
     await page.getByRole("link", { name: /Customer history/ }).click();
-    await expect(page.getByText("₹1,500", { exact: true })).toBeVisible();
+    await expect(page.locator(".customer-title").getByText("₹1,500", { exact: true })).toBeVisible();
+    await expect(page.getByRole("table").getByText("₹1,500", { exact: true })).toBeVisible();
     await checkLayout(page, "history-" + width);
     await page.getByRole("link", { name: "New order" }).click();
     await expect(page.getByLabel("Customer record")).not.toHaveValue("");
@@ -76,7 +77,7 @@ for (const width of [375, 1440]) {
     await expect(page.getByRole("button", { name: "Record payment" })).toHaveCount(0);
     await page.getByRole("link", { name: "Customers", exact: true }).click();
     await page.getByLabel("Find customers").fill("rahul");
-    await expect(page.getByRole("link", { name: /Rahul/ }).getByText("₹0", { exact: true })).toBeVisible();
+    await expect(page.getByRole("row", { name: /Rahul/ }).locator(".record-clear")).toHaveText("₹0");
     expect((await (await get("/orders")).json()).rows).toHaveLength(1);
     expect(await (await get("/customers")).json()).toHaveLength(1);
   });

@@ -1,34 +1,26 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Archive, ArchiveRestore, CakeSlice, Package, PackageOpen, Pencil, Plus, Search, Shirt, X } from "lucide-react";
+import { PackageOpen, Plus, Search, X } from "lucide-react";
 import type { Product } from "@/lib/products/types";
+import { DownloadExcel, Pager, RecordSearch } from "../records/controls";
+import { useRecords } from "../records/use-records";
+import type { cataloguePage } from "@/lib/products/store";
+import { ProductTable } from "./product-table";
 import { ProductForm } from "./product-form";
 
 type Modal = { mode: "editor"; product?: Product } | { mode: "archive"; product: Product };
 
-function ProductIcon({ product }: { product: Product }) {
-  const words = product.name + " " + product.category;
-  const Icon = /cake|bakery|dessert/i.test(words) ? CakeSlice : /shirt|tee|clothing/i.test(words) ? Shirt : Package;
-  return <span className="product-symbol" aria-hidden="true"><Icon size={23} strokeWidth={1.7}/></span>;
-}
-
-export function Catalogue({ initial, currency }: { initial: Product[]; currency: string }) {
-  const [products, setProducts] = useState(initial);
-  const [archived, setArchived] = useState(false);
-  const [query, setQuery] = useState("");
+export function Catalogue({ initial, currency }: { initial: Awaited<ReturnType<typeof cataloguePage>>; currency: string }) {
+  const { data,query,loading,error: readError,load,search,filter,paginate } = useRecords("catalogue",initial);
+  const archived = query.view === "archived";
+  const { categories, rows: filtered, total, page, size } = data;
+  const term = query.q.trim();
   const [modal, setModal] = useState<Modal | null>(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
-  const money = new Intl.NumberFormat("en-IN", { style: "currency", currency, minimumFractionDigits: 0, maximumFractionDigits: 2 });
-  const activeCount = products.filter(p => !p.archived).length;
-  const categories = [...new Set(products.map(p => p.category))].sort();
-  const term = query.trim().toLowerCase();
-  const filtered = products.filter(p => p.archived === archived &&
-    [p.name, p.category, p.description, ...p.variants.map(v => v.label)].some(t => t.toLowerCase().includes(term)));
-
   useEffect(() => {
     if (modal) dialog.current?.showModal();
   }, [modal]);
@@ -60,12 +52,7 @@ export function Catalogue({ initial, currency }: { initial: Product[]; currency:
       const result = await response.json();
       if (!response.ok) return setError(result.error || "Couldn’t save the product.");
       const saved: Product = result.product;
-      setProducts(previous => [...previous.filter(p => p.id !== saved.id), saved]
-        .sort((a, b) => a.name.localeCompare(b.name)));
-      if (method !== "PATCH") {
-        setArchived(false);
-        setQuery("");
-      }
+      load(method === "POST" ? { view: "", q: "", page: 1 } : {});
       const action = saved.archived ? "archived" : product?.archived ? "restored" : product ? "updated" : "added";
       setNotice(saved.name + " " + action + ".");
       close();
@@ -83,76 +70,46 @@ export function Catalogue({ initial, currency }: { initial: Product[]; currency:
           <h1>Product catalogue</h1>
           <p>Manage your products, prices and availability.</p>
         </div>
-        <button className="cta" disabled={pending} onClick={() => open({ mode: "editor" })}>
-          <Plus size={20}/> Add product
-        </button>
+        <div className="sales-actions">
+          <DownloadExcel kind="catalogue" total={total} disabled={loading || pending || !!readError} filters={{ q: term,view: query.view }}/>
+          <button className="cta" disabled={pending} onClick={() => open({ mode: "editor" })}>
+            <Plus size={20}/> Add product
+          </button>
+        </div>
       </div>
-      <section className="panel product-list" aria-label="Products">
+      <section className="panel product-list record-panel" aria-busy={loading} aria-label="Products">
         <div className="catalogue-tools">
           <div className="filters">
             {[false, true].map(flag => (
               <button key={String(flag)} aria-pressed={archived === flag}
-                onClick={() => { setArchived(flag); setNotice(""); setError(""); }}>
-                {flag ? "Archived" : "Active"} <span>{flag ? products.length - activeCount : activeCount}</span>
+                onClick={() => { filter(flag ? "archived" : ""); setNotice(""); setError(""); }}>
+                {flag ? "Archived" : "Active"} <span>{flag ? data.archived : data.active}</span>
               </button>
             ))}
           </div>
-          <label className="catalogue-search">
-            <Search size={18}/>
-            <input type="search" aria-label="Search products" placeholder="Search products or variants" value={query}
-              onChange={event => { setQuery(event.target.value); setNotice(""); }}/>
-          </label>
+          <RecordSearch label="Search products" placeholder="Search products or variants" value={query.q}
+            change={value => { search(value); setNotice(""); }}/>
         </div>
         {notice && <p className="feedback" role="status">{notice}</p>}
         {error && !modal && <p className="warning" role="alert">{error}</p>}
-        {!filtered.length ? (
+        {readError ? <p role="alert" className="warning">{readError} <button onClick={() => load({})}>Retry</button></p> :
+        !filtered.length ? (
           <div className="empty-orders">
             <div className="empty-art">{term ? <Search size={36}/> : <PackageOpen size={44} strokeWidth={1.6}/>}</div>
             <h2>{term ? "No matching products" : archived ? "No archived products" : "Add your first product"}</h2>
             <p>{term ? "Try a different name, category or variant." : archived ?
               "Products you archive will stay here until you restore them." :
               "Set a single price or add options like sizes and weights. You can change availability at any time."}</p>
-            {term ? <button className="text-link" onClick={() => setQuery("")}>Clear search</button> :
+            {term ? <button className="text-link" onClick={() => search("")}>Clear search</button> :
              !archived && <button className="text-link" onClick={() => open({ mode: "editor" })}>Create a product →</button>}
           </div>
         ) : (
-          <ul>
-            {filtered.map(product => (
-              <li key={product.id} className="catalogue-item">
-                <div className="item-summary">
-                  <ProductIcon product={product}/>
-                  <div className="item-title">
-                    <h2>{product.name}</h2>
-                    <p>{product.category}</p>
-                  </div>
-                  <div className="item-actions">
-                    {!archived && <button disabled={pending} aria-label={"Edit " + product.name}
-                      onClick={() => open({ mode: "editor", product })}><Pencil size={16}/> Edit</button>}
-                    {archived ?
-                      <button disabled={pending} aria-label={"Restore " + product.name}
-                        onClick={() => change("PATCH", { archived: false }, product)}><ArchiveRestore size={16}/> Restore</button> :
-                      <button disabled={pending} aria-label={"Archive " + product.name}
-                        onClick={() => open({ mode: "archive", product })}><Archive size={16}/> Archive</button>}
-                  </div>
-                </div>
-                {product.description && <p className="description-text">{product.description}</p>}
-                <ul className="variant-list">
-                  {product.variants.map(v => (
-                    <li key={v.id}>
-                      <span>{v.label}</span>
-                      <strong>{money.format(v.pricePaise / 100)}</strong>
-                      {archived ? <span className="archived">Archived</span> :
-                        <button type="button" role="switch" aria-checked={v.available} disabled={pending}
-                          aria-label={product.name + " " + v.label + " availability"}
-                          onClick={() => change("PATCH", { variantId: v.id, available: !v.available }, product)}>
-                          <i aria-hidden="true"/>{v.available ? "Available" : "Unavailable"}
-                        </button>}
-                    </li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ProductTable products={filtered} currency={currency} disabled={pending || loading}
+              reset={[page,size,query.view].join("-")} edit={product => open({ mode: "editor",product })}
+              archive={product => open({ mode: "archive",product })} patch={(product,details) => change("PATCH",details,product)}/>
+            <Pager total={total} page={page} size={size} unit="products" disabled={pending || loading} change={paginate}/>
+          </>
         )}
       </section>
       <dialog ref={dialog} aria-labelledby="product-title" className="product-dialog"

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { listProducts } from "@/lib/products/store";
+import { orderOptions } from "@/lib/orders/options";
 import { customers } from "@/lib/customers/read";
 import { Workspace, type ScreenProps } from "../../workspace";
 import { DraftEditor } from "./draft-editor";
@@ -9,10 +10,7 @@ export const metadata = { title: "New order · OrderX" };
 export default function Page({ searchParams }: PageProps<"/orders/new">) {
   async function Create({ owner, business }: ScreenProps) {
     const [products, contacts, query] = await Promise.all([listProducts(owner), customers(owner), searchParams]);
-    const options = products.filter(p => !p.archived).flatMap(product =>
-      product.variants.filter(v => v.available).map(v => ({
-        productId: product.id, variantId: v.id, label: product.name + " · " + v.label, price: v.pricePaise,
-      })));
+    const options = orderOptions(products);
     const selected = contacts.find(c => c.id === query.customer)?.id ?? "";
     return (
       <main className="overview sales order-draft">

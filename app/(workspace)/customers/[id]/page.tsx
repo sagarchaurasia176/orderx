@@ -12,7 +12,7 @@ export default function Page({ params, searchParams }: PageProps<"/customers/[id
     const { id } = await params;
     const [customer] = await customers(owner, id);
     if (!customer) notFound();
-    const { page } = await searchParams;
+    const { page,size } = await searchParams;
     return (
       <main className="overview sales">
         <Link prefetch={false} className="text-link" href="/customers">← Customers</Link>
@@ -27,7 +27,7 @@ export default function Page({ params, searchParams }: PageProps<"/customers/[id
           <h2>Order history ({customer.count})</h2>
           <a className="cta" href={"/orders/new?customer=" + id}>New order</a>
         </div>
-        <OrderList owner={owner} filters={{ page: typeof page === "string" ? page : "" }} customerId={id}/>
+        <OrderList owner={owner} filters={{ page: typeof page === "string" ? page : "", size: typeof size === "string" ? size : "" }} customerId={id}/>
       </main>
     );
   }

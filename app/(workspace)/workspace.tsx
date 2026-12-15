@@ -12,6 +12,7 @@ import { Dashboard } from "./dashboard/dashboard";
 import { BusinessSetup } from "./business-setup";
 import "./sales.css";
 import "../workspace.css";
+import "./records/records.css";
 
 export type ScreenProps = { owner: Owner; business: Details };
 type Props = {

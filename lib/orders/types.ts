@@ -10,6 +10,8 @@ export type Draft = {
   dueDate: string;
   dueTime: string;
   notes: string;
+  messageHash?: string;
+  verifiedAdvancePaise?: number;
 };
 
 export type OrderLine = Item & {
@@ -29,7 +31,7 @@ export type Quote = Omit<Draft, "customer" | "items"> & {
 
 export type Review = { quote: Quote; key: string; signature: string };
 export type Payment = { amountPaise: number; recordedAt: string };
-export type Order = Quote & {
+export type Order = Omit<Quote, "messageHash" | "verifiedAdvancePaise"> & {
   id: string;
   reference: string;
   status: Stage;
@@ -40,4 +42,4 @@ export type Order = Quote & {
 };
 
 export type OrderRow = Pick<Order, "id" | "reference" | "customer" | "status" | "createdAt" | "businessDate" | "currency" | "totalPaise" | "payments" | "fulfillment">;
-export type CustomerSummary = Customer & { count: number; balances: { currency: string; due: number }[] };
+export type CustomerSummary = Customer & { count: number; balances: { currency: string; count: number; due: number; sales: number; paid: number; reconciliation: number }[] };

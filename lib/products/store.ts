@@ -4,6 +4,7 @@ import mongoose, { Schema, type Model } from "mongoose";
 import type { Owner } from "@/lib/auth";
 import { connect } from "@/lib/db";
 import type { Product, ProductDetails, Variant } from "./types";
+import { lastPage, parseList, searchPattern, type ListQuery } from "@/lib/records/page";
 import { ProductError } from "./validation";
 
 type RecordData = Omit<Product, "id"> & { _id: string; ownerId: string };
@@ -26,6 +27,7 @@ const schema = new Schema<RecordData>({
   version: { type: Number, default: 0 },
 }, { timestamps: true, bufferCommands: false, versionKey: false });
 schema.index({ ownerId: 1, name: 1 });
+schema.index({ ownerId: 1, archived: 1, name: 1, _id: 1 });
 
 const Products: Model<RecordData> = mongoose.models.Product || mongoose.model("Product", schema);
 
@@ -67,4 +69,42 @@ export async function readProductsById(owner: Owner, ids: string[]) {
   await connect();
   const records = await Products.find({ ownerId: owner.id, _id: { $in: ids } }).lean();
   return records.map(view);
+}
+
+function catalogueQuery(owner: Owner, { q, view }: ListQuery) {
+  const pattern = searchPattern(q);
+  return {
+    ownerId: owner.id, archived: view === "archived",
+    ...(q && { $or: [{ name: pattern }, { category: pattern }, { description: pattern }, { "variants.label": pattern }] }),
+  };
+}
+
+function productRows(owner: Owner, query: ListQuery) {
+  return Products.find(catalogueQuery(owner,query)).sort({ name: 1, _id: 1 }).lean();
+}
+
+export async function cataloguePage(owner: Owner, query = parseList(new URLSearchParams())) {
+  await connect();
+  const { size } = query;
+  const [active, archived, categories, matches] = await Promise.all([
+    Products.countDocuments({ ownerId: owner.id, archived: false }),
+    Products.countDocuments({ ownerId: owner.id, archived: true }),
+    Products.aggregate<{ _id: string }>([
+      { $match: { ownerId: owner.id } }, { $group: { _id: "$category" } },
+      { $sort: { _id: 1 } }, { $limit: 100 },
+    ]),
+    query.q ? Products.countDocuments(catalogueQuery(owner,query)) : null,
+  ]);
+  const total = matches ?? (query.view === "archived" ? archived : active);
+  const page = Math.min(query.page,lastPage(total,size));
+  const records = await productRows(owner,query).skip((page-1)*size).limit(size);
+  return { page, size, total, rows: records.map(view), active, archived, categories: categories.map(c => c._id) };
+}
+
+export async function* exportProducts(owner: Owner, query: ListQuery) {
+  await connect();
+  const cursor = productRows(owner,query).cursor({ batchSize: 200 });
+  try {
+    for await (const record of cursor) yield view(record);
+  } finally { await cursor.close(); }
 }

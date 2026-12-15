@@ -54,7 +54,7 @@ OrderX never moves money and never messages customers on its own.
 
 1. The owner signs in with Google and sets up their business once.
 2. They add products and prices to the catalogue.
-3. They paste a customer message. The AI only looks up products and prepares a draft. It cannot save anything.
+3. They paste a customer message and choose **Generate draft**. OrderX matches extracted items to the owner’s catalogue.
 4. The owner reviews and edits the draft, then confirms.
 5. Payments are recorded as the customer pays, and the balance updates.
 
@@ -70,7 +70,7 @@ Example: *"Rahul here. Two 1 kg chocolate cakes and one 500 g vanilla cake for p
 | Database | MongoDB Atlas with Mongoose |
 | Authentication | Auth.js (Google sign-in) |
 | Validation | Zod |
-| AI | One LLM provider (OpenAI or Gemini) behind a small interface |
+| AI | Eden AI v3 chat completions with Olala Mini and local matching |
 
 ## Design decisions
 
@@ -82,32 +82,42 @@ Example: *"Rahul here. Two 1 kg chocolate cakes and one 500 g vanilla cake for p
 
 ## Getting started
 
-**Requirements:** Node.js 20+, a MongoDB Atlas cluster, Google OAuth credentials (callback URL `http://localhost:3000/api/auth/callback/google`), and an LLM API key for the AI features.
+**Requirements:** Node.js 20+, a MongoDB Atlas cluster, Google OAuth credentials (callback URL `http://localhost:3157/api/auth/callback/google`), and an optional Eden AI key for draft extraction and business questions.
 
 ```bash
 git clone https://github.com/<your-username>/orderx.git
 cd orderx
 npm install
-cp .env.example .env.local
+cp -n .env.example .env.local
 ```
 
 Fill in `.env.local`:
 
 ```env
 MONGODB_URI=
-AUTH_SECRET=
+NEXTAUTH_URL=http://localhost:3157
+NEXTAUTH_SECRET=
 AUTH_GOOGLE_ID=
 AUTH_GOOGLE_SECRET=
-LLM_API_KEY=
+EDENAI_API_KEY=
+EDENAI_MODEL=olala-v1.0-mini-7a1b
 ```
 
-Then run:
+Keep the key in the server environment and out of the example file. The default model is `olala-v1.0-mini-7a1b`. With Eden AI enabled, choosing **Generate draft** or **Ask** sends the entered message or question and task instructions to `https://api.edenai.run/v3/chat/completions`. Remove sensitive details first. OrderX keeps the catalogue, customer history and report results on the application server. Both modes share 20 requests per business, resetting at local midnight. Local catalogue matching and common report questions remain available without the provider.
+
+### Dashboard reports
+
+Open **Ask OrderX**, type “Sales today”, “Best sellers this month” or “How much does Rahul owe?” and choose **Ask**. The server validates the selected report and period, then calculates the answer from the signed-in owner's orders. Duplicate names lead to separate history links. “New order” opens the editable composer. The assistant cannot change records.
+
+Overview cards show all-time sales and order counts excluding cancellations. Verified collections use payment dates. Receipts on cancelled orders appear separately for reconciliation. Outstanding includes completed orders with a balance. The chart uses the shop's time zone and groups the last seven days, seven Monday-based weeks or six calendar months, including the current period. Different currencies stay separate.
+
+Start the development server with
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3157](http://localhost:3157).
 
 ## Scope
 
